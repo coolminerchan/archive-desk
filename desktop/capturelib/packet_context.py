@@ -1,13 +1,15 @@
-"""Minimal header evidence for the two request families needed by archives."""
+"""Legacy life/social metadata plus optional, bounded gameplay header evidence."""
 import hashlib
 import json
 from pathlib import Path
 import re
 from uuid import uuid4
+from boundary_context import BoundaryContexts, REQUESTS as BOUNDARY_REQUESTS
 
 REQUESTS = {'GetOneTypeLifePictorialBookCountReq': (1365, 'life_type'), 'FriendReq': (1739, 'type')}
 RESPONSES = {'GetOneTypeLifePictorialBookCountRsp': 1366, 'GetLifeInfoRsp': 1370, 'FriendRsp': 1740}
 CODES = {**{name: value[0] for name, value in REQUESTS.items()}, **RESPONSES}
+REQUEST_NAMES = set(REQUESTS) | set(BOUNDARY_REQUESTS)
 FILENAME = 'packet-context.json'
 
 
@@ -33,6 +35,10 @@ class PacketContexts:
                 if row['source'] in self.records:
                     raise ValueError('请求上下文含重复来源')
                 self.records[row['source']] = dict(row)
+        if document is not None and ('boundary_records' in document or 'boundary_schema_version' in document):
+            if type(document.get('boundary_schema_version')) is not int or document['boundary_schema_version'] != 1 or not isinstance(document.get('boundary_records'), list):
+                raise ValueError('边界请求上下文版本无效')
+        self.boundary = BoundaryContexts(self.scope, document.get('boundary_records') if document is not None else None)
 
     def validate(self, row):
         if not isinstance(row, dict) or row.get('message') not in CODES:
@@ -59,6 +65,8 @@ class PacketContexts:
             raise ValueError('响应上下文不能携带推测的请求分类')
 
     def add(self, proto, name, raw, packet, sid, direction, stem, *, incomplete=False):
+        if self.boundary.add(proto, name, raw, packet, sid, direction, stem, incomplete=incomplete):
+            self.available = True
         if name not in CODES or direction != ('c2s' if name in REQUESTS else 's2c'):
             return
         fields = None
@@ -83,7 +91,7 @@ class PacketContexts:
     def match(self, source, name, raw):
         row = self.records.get(source)
         if row is None:
-            return None
+            return self.boundary.match(source, name, raw, self.incomplete_streams)
         if row['message'] != name or row['body_sha256'] != hashlib.sha256(raw).hexdigest():
             raise ValueError('请求上下文与原始协议内容不一致')
         return dict(row, connection_incomplete=row['connection_incomplete'] or row['stream_id'] in self.incomplete_streams)
@@ -92,13 +100,23 @@ class PacketContexts:
         self.incomplete_streams.add(sid)
 
     def document(self):
-        return dict(schema_version=1, kind='packet_context', capture_scope=self.scope,
+        result = dict(schema_version=1, kind='packet_context', capture_scope=self.scope,
                     records=[dict(row, connection_incomplete=row['connection_incomplete'] or row['stream_id'] in self.incomplete_streams)
                              for row in self.records.values()])
+        if self.boundary.records:
+            result.update(boundary_schema_version=1, boundary_records=[dict(row, connection_incomplete=row['connection_incomplete'] or row['stream_id'] in self.incomplete_streams) for row in self.boundary.records.values()])
+        return result
 
     def write(self, output):
         if self.available:
-            (Path(output) / FILENAME).write_text(json.dumps(self.document(), ensure_ascii=False), encoding='utf-8')
+            result = self.document()
+            if 'boundary_records' in result:
+                # Garden separation or a filtered reopen may move/omit a raw packet.
+                result['boundary_records'] = [r for r in result['boundary_records'] if (Path(output) / r['source']).is_file()]
+            encoded = json.dumps(result, ensure_ascii=False)
+            if len(encoded.encode('utf-8')) > 16 << 20:
+                raise ValueError('请求上下文超过读取限制，请缩短本次录制')
+            (Path(output) / FILENAME).write_text(encoded, encoding='utf-8')
 
 
 def read_contexts(path, *, archive=False):
@@ -109,7 +127,7 @@ def read_contexts(path, *, archive=False):
                 return PacketContexts()
             document = json.loads(view.read(FILENAME, 16 << 20).decode('utf-8-sig'))
             context = PacketContexts(document)
-            if any(source not in view.members for source in context.records):
+            if any(source not in view.members for source in set(context.records) | set(context.boundary.records)):
                 raise ValueError('请求上下文引用的原始文件不存在')
             return context
     source = Path(path) / FILENAME

@@ -1,3 +1,10 @@
+# 0.7.8
+
+- Preserve selected gameplay requests when reopening and exporting account backups, including illustration claims, chest opening and pickup, riddles, Abyss details and gameplay rewards.
+- Retain original packet headers, connection identity, PacketId, request classification and payload checksums alongside the selected records.
+- Preserve repeated main-data snapshots and observed response values without inferring missing request fields or pairing exchanges by time or adjacency.
+- Keep the existing schema version 1 life and social records compatible through an optional gameplay evidence section. Missing historical headers remain unknown.
+
 # 0.7.7
 
 - Accept valid Windows short and long directory paths when preparing and applying updates.

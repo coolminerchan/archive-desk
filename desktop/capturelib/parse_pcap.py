@@ -306,6 +306,7 @@ def parse_game_stream(data: bytes) -> Tuple[List[dict], int]:
                 "packet_id": int(head.packet_id),
                 "flag": int(head.flag),
                 "body_len": int(head.body_len),
+                "header_raw": data[pos:hend],
                 "body": body,
                 "decompress_err": decompress_err,
             }

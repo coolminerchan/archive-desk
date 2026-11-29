@@ -23,7 +23,7 @@ import dungeons as dungeon_module
 from archive_files import ArchiveView, garden_owner
 from own_scenes import OwnScenes
 from capture_version import VERSION
-from packet_context import REQUESTS as CONTEXT_REQUESTS, FILENAME as CONTEXT_FILE, read_contexts
+from packet_context import REQUEST_NAMES as CONTEXT_REQUESTS, FILENAME as CONTEXT_FILE, read_contexts
 from life_social import LifeSocial, quality_items as life_social_quality, render_report as render_life_social
 from world_activities import render_report as render_world_activities
 from nebula_tree import render_report as render_nebula_tree
