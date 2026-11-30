@@ -1,7 +1,7 @@
 export const PRODUCTS = {
   server: { name: '服务端管理', executable: '服务端管理.exe', package: 'OverField-Server' },
-  client: { name: '游戏启动器', executable: '游戏启动器.exe', package: 'OverField-Client' },
-  capture: { name: '账号采集工具', executable: '账号采集工具.exe', package: 'OverField-Capture' }
+  client: { name: 'miaomiao Journey', executable: '游戏启动器.exe', package: 'OverField-Client' },
+  capture: { name: 'miaomiao Capture', executable: '账号采集工具.exe', package: 'OverField-Capture' }
 }
 
 export function selectProduct(manifest, requestedRole) {

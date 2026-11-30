@@ -1,3 +1,9 @@
+# 1.0.0
+
+- Provide the complete account capture, inspection, scene export, and original-evidence workflow in the Windows x64 package.
+- Preserve existing archives, classified records, signed updates, and in-place recovery.
+- Include the current application source, build inputs, and component notices.
+
 # 0.7.8
 
 - Preserve selected gameplay requests when reopening and exporting account backups, including illustration claims, chest opening and pickup, riddles, Abyss details and gameplay rewards.

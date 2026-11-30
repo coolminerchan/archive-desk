@@ -6,7 +6,7 @@
 “那你还在采什么？” 
 
 “采最后一点，大家存在过的证据。”
-# archive-desk
+# miaomiao Capture
 
 A desktop utility for client-session capture, archive inspection, and scene backups.
 

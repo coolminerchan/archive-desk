@@ -8,8 +8,8 @@ const args = Object.fromEntries(process.argv.slice(2).map(value => {
 }))
 if (!['package', 'version', 'key', 'output'].every(name => args[name]) || !/^\d{1,5}\.\d{1,5}\.\d{1,5}$/.test(args.version))
   throw new Error('Use --package=FILE --version=X.Y.Z --key=PRIVATE_KEY_FILE --output=FILE')
-const filename = `OverField-Capture-${args.version}-Windows-x64.zip`
-if (basename(args.package) !== filename) throw new Error('Package name and version do not match')
+const filename = basename(args.package)
+if (!['miaomiao-Capture-' + args.version + '-Windows-x64.zip', 'OverField-Capture-' + args.version + '-Windows-x64.zip'].includes(filename)) throw new Error('Package name and version do not match')
 const trust = JSON.parse(await readFile(fileURLToPath(new URL('../desktop/capture-update.json', import.meta.url)), 'utf8'))
 const body = await readFile(args.package)
 const payload = Buffer.from(JSON.stringify({ schema: 1, role: 'capture', repository: trust.repository, version: args.version,

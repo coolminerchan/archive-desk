@@ -10,7 +10,7 @@ test('each packaged product remains fixed to its own role', () => {
   }
 })
 test('development roles remain selectable without a packaged manifest', () => {
-  assert.equal(selectProduct(null, 'capture').name, '账号采集工具')
+  assert.equal(selectProduct(null, 'capture').name, 'miaomiao Capture')
   assert.equal(selectProduct(null).role, 'server')
   assert.throws(() => selectProduct({ role: 'unknown' }))
 })

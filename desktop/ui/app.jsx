@@ -13,8 +13,8 @@ import { artwork, roleArt, portraits, ArtHero, ArtLink, ArtHeading } from './art
 const ROLE = new URLSearchParams(location.search).get('role') || 'server'
 const ROLE_INFO = {
   server: { name: '服务端管理', icon: Server, tabs: [['overview', '运行概览', Activity], ['releases', '资源发布', Layers], ['storage', '账号与存档', Archive]] },
-  client: { name: '游戏启动器', icon: Box, tabs: [['overview', '连接与启动', Play], ['settings', '客户端设置', FolderOpen]] },
-  capture: { name: '账号采集工具', icon: Radio, tabs: [['overview', '备份账号', ScanLine], ['records', '查看资料', Archive], ['gardens', '家园装修', Library], ['settings', '设置', Settings]] }
+  client: { name: 'miaomiao Journey', icon: Box, tabs: [['overview', '连接与启动', Play], ['settings', '客户端设置', FolderOpen]] },
+  capture: { name: 'miaomiao Capture', icon: Radio, tabs: [['overview', '备份账号', ScanLine], ['records', '查看资料', Archive], ['gardens', '家园装修', Library], ['settings', '设置', Settings]] }
 }
 
 function Button({ icon: Icon, kind = 'secondary', children, ...props }) {

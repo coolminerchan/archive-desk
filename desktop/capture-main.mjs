@@ -10,12 +10,12 @@ import { cleanupHelpers, legacyOrigin, startApply } from './capture-update-insta
 const here = dirname(fileURLToPath(import.meta.url)), windows = process.platform === 'win32'
 const metadata = name => JSON.parse(readFileSync(join(here, name), 'utf8'))
 const packaged = existsSync(join(here, 'product.json'))
-const product = packaged ? metadata('product.json') : { role: 'capture', version: metadata('capture-version.json').version, name: '账号采集工具' }
+const product = packaged ? metadata('product.json') : { role: 'capture', version: metadata('capture-version.json').version, name: 'miaomiao Capture' }
 if (product.role !== 'capture') throw new Error('请使用采集工具自己的启动入口')
 const toolkit = packaged ? join(dirname(here), 'dependencies') : process.env.OVERFIELD_CAPTURE_TOOLKIT || join(dirname(dirname(here)), 'OverField-Backup')
 const page = join(here, 'rendered/index.html'), activeCommands = new Set()
 let mainWindow, settings = {}, busy = false, foreground, closing = false, readyToQuit = false
-app.setName(product.name || '账号采集工具')
+app.setName(product.name || 'miaomiao Capture')
 if (windows) app.setAppUserModelId('cn.overfield.capture')
 app.setPath('userData', join(app.getPath('appData'), 'OverField Desktop/capture'))
 const userData = app.getPath('userData'), stateFile = join(userData, 'settings.json')
@@ -97,7 +97,7 @@ if (migration) {
 }
 if (!movingToOriginal) {
 mainWindow = new BrowserWindow({ width: 1240, height: 820, minWidth: 960, minHeight: 680,
-  backgroundColor: '#0d111a', title: '账号采集工具', webPreferences: {
+  backgroundColor: '#0d111a', title: 'miaomiao Capture', webPreferences: {
     preload: join(here, 'preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true } })
 mainWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
 mainWindow.webContents.on('will-navigate', event => event.preventDefault())

@@ -46,6 +46,7 @@ try {
     if (role === 'client') run('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', join(repo, 'scripts/build_pcgame_sdk.ps1')])
     const product = PRODUCTS[role], variant = variants[role]
     const name = `${product.package}-${version}-Windows-x64`
+    const archiveName = `${role === 'capture' ? 'miaomiao-Capture' : product.package}-${version}-Windows-x64`
     const desktop = join(temporary, name)
     const runtime = join(desktop, 'runtime')
     const resources = join(desktop, 'resources')
@@ -102,12 +103,12 @@ try {
     if (role !== 'capture') await writeFile(join(desktop, '使用说明.md'), `# ${product.name}\n\n版本 ${version} · Windows x64\n\n完整解压本包后，运行根目录的「${product.executable}」。本工具拥有自己的运行环境与配置，不需要安装另外两个工具。请将 runtime、resources 目录与启动程序放在一起。显示界面使用系统网页组件，Windows 11 和多数 Windows 10 已包含。缺少时请安装 Microsoft Edge WebView2 Runtime，官方地址 https://developer.microsoft.com/microsoft-edge/webview2/consumer/ 。\n\n${guides[role]}\n\n设置和日志分别保存在当前用户的 AppData/Roaming/OverField Desktop/${role}。这个目录仅保存本工具的数据。\n\n感谢原作者、水音及社区贡献者。详细许可见同目录文件。\n`, 'utf8')
     await cp(join(nativeTools, 'build', 'DesktopHost.' + role + '.exe'), join(desktop, product.executable))
     if (role === 'capture') await createManifest(desktop, version)
-    const pending = join(temporary, name + '.zip')
+    const pending = join(temporary, archiveName + '.zip')
     run('python.exe', ['-B', join(here, 'zip_release.py'), desktop, pending])
-    const output = join(dist, name + '.zip')
+    const output = join(dist, archiveName + '.zip')
     await rename(pending, output)
     const hash = createHash('sha256').update(await readFile(output)).digest('hex')
-    await writeFile(output + '.sha256', hash + '  ' + name + '.zip\n')
+    await writeFile(output + '.sha256', hash + '  ' + archiveName + '.zip\n')
     console.log(output)
   }
 } finally {

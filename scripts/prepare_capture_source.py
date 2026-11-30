@@ -17,7 +17,7 @@ def digest(path):
 def prepare(version):
     if not re.fullmatch(r'\d+\.\d+\.\d+', version):
         raise ValueError('Expected a numeric version')
-    runtime = ROOT / f'dist/OverField-Capture-{version}-Windows-x64.zip'
+    runtime = ROOT / f'dist/miaomiao-Capture-{version}-Windows-x64.zip'
     native = ROOT / '.tools/native'
     inputs = {
         'version': version, 'runtime_package': runtime.name,
@@ -57,7 +57,7 @@ def prepare(version):
     changelog = ROOT / 'CHANGELOG.md'
     files['CHANGELOG.md'] = (changelog if changelog.is_file() else ROOT / f'docs/github-capture-review/RELEASE-{version}.md').read_bytes()
     package = json.loads(files['desktop/package.json'])
-    package.update(name='archive-desk', productName='Archive Desk', version=version, main='capture-main.mjs')
+    package.update(name='archive-desk', productName='miaomiao Capture', version=version, main='capture-main.mjs')
     files['desktop/package.json'] = json.dumps(package, indent=2).encode()
     lock = json.loads(files['desktop/package-lock.json'])
     lock.update(name='archive-desk', version=version)
@@ -80,7 +80,7 @@ def prepare(version):
             text = body.decode('utf-8-sig', errors='replace')
             if re.search(r'[A-Za-z]:[\\/]+Users[\\/]+Administrator[\\/]', text):
                 raise ValueError('Developer home path in ' + name)
-    name = f'OverField-Capture-{version}-Source'
+    name = f'miaomiao-Capture-{version}-Source'
     target = ROOT / 'dist' / (name + '.zip')
     with tempfile.NamedTemporaryFile(dir=target.parent, suffix='.tmp', delete=False) as temp:
         pending = Path(temp.name)
